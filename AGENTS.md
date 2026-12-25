@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- All saved farm data is read and written through `src/lib/farm-store.ts`; screens never touch browser storage directly. Why: one file to change when the data moves to Lovable Cloud.
+- Date, status and money rules live in `src/lib/farm-rules.ts` as pure functions with tests in `src/test/`. Why: they decide what the farmer sees as due, late or profitable.
+- The UI is right-to-left: use logical Tailwind classes (`ps-`, `pe-`, `ms-`, `me-`, `start-`, `end-`, `border-s/e`, `text-start`) instead of left/right ones, and pass `dir="rtl"` to Radix Select. Why: left/right classes render mirrored wrong in Arabic.
