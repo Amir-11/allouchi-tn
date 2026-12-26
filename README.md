@@ -41,21 +41,3 @@
 ## 🚀 Local Development
 
 ```bash
-# 1. Clone the repository
-git clone [https://github.com/Amir-11/allouchi-tn.git](https://github.com/Amir-11/allouchi-tn.git)
-
-# 2. Navigate into the project directory
-cd allouchi-tn
-
-# 3. Install dependencies
-npm install
-# or
-bun install
-
-# 4. Configure environment variables
-cp .env.example .env
-
-# 5. Start the development server
-npm run dev
-# or
-bun run dev
