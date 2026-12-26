@@ -36,17 +36,79 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000);
 }
 
-export function expectedLambing(matingDate: string): string {
-  return addDays(matingDate, GESTATION_DAYS);
+export function expectedLambing(matingDate: string, gestationDays = GESTATION_DAYS): string {
+  return addDays(matingDate, gestationDays);
+}
+
+/** How far along a pregnancy is, 0 to 100. */
+export function pregnancyProgress(
+  matingDate: string,
+  today: string,
+  gestationDays = GESTATION_DAYS,
+): number {
+  const pct = (daysBetween(matingDate, today) / gestationDays) * 100;
+  return Math.max(0, Math.min(100, Math.round(pct)));
+}
+
+export function clampGestation(days: number): number {
+  return Math.max(140, Math.min(155, Math.round(days) || GESTATION_DAYS));
+}
+
+export function clampSoon(days: number): number {
+  return Math.max(1, Math.min(30, Math.round(days) || SOON_DAYS));
+}
+
+/** Date of the next repeat of a health task, or null when it does not repeat. */
+export function nextDue(doneDate: string, repeatDays: number): string | null {
+  return repeatDays > 0 ? addDays(doneDate, repeatDays) : null;
+}
+
+export interface WeightPoint {
+  date: string;
+  kg: number;
+}
+
+/** Average daily weight gain in grams between the first and last weighing. */
+export function dailyGainGrams(weights: readonly WeightPoint[]): number | null {
+  if (weights.length < 2) return null;
+  const sorted = [...weights].sort((a, b) => a.date.localeCompare(b.date));
+  const first = sorted[0];
+  const last = sorted[sorted.length - 1];
+  if (!first || !last) return null;
+  const days = daysBetween(first.date, last.date);
+  if (days <= 0) return null;
+  return Math.round(((last.kg - first.kg) * 1000) / days);
+}
+
+/** Amounts summed per category, biggest first, with each one's share of the total (0 to 100). */
+export function byCategory(lines: readonly { category: string; amount: number }[]) {
+  const sums = new Map<string, number>();
+  let total = 0;
+  for (const l of lines) {
+    sums.set(l.category, (sums.get(l.category) ?? 0) + l.amount);
+    total += l.amount;
+  }
+  return [...sums]
+    .map(([category, amount]) => ({
+      category,
+      amount,
+      share: total > 0 ? Math.round((amount / total) * 100) : 0,
+    }))
+    .sort((a, b) => b.amount - a.amount);
 }
 
 export type TaskState = "done" | "overdue" | "soon" | "upcoming";
 
-export function taskState(dueDate: string, doneDate: string | null, today: string): TaskState {
+export function taskState(
+  dueDate: string,
+  doneDate: string | null,
+  today: string,
+  soonDays = SOON_DAYS,
+): TaskState {
   if (doneDate) return "done";
   const left = daysBetween(today, dueDate);
   if (left < 0) return "overdue";
-  if (left <= SOON_DAYS) return "soon";
+  if (left <= soonDays) return "soon";
   return "upcoming";
 }
 
@@ -77,6 +139,12 @@ export function formatDate(iso: string): string {
 
 export function monthKey(iso: string): string {
   return iso.slice(0, 7);
+}
+
+/** The month before (-1) or after (+1) a YYYY-MM key. */
+export function shiftMonth(key: string, by: number): string {
+  const idx = Number(key.slice(0, 4)) * 12 + Number(key.slice(5, 7)) - 1 + by;
+  return `${Math.floor(idx / 12)}-${String((idx % 12) + 1).padStart(2, "0")}`;
 }
 
 export function monthName(key: string): string {

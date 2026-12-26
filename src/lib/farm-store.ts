@@ -1,12 +1,29 @@
-// The single place farm data is read and written. Today it lives in this browser only;
-// moving to Lovable Cloud later means changing this file, not the screens.
+// The single place farm data is read and written. The farm is saved to the signed-in
+// farmer's record in Lovable Cloud; screens only use the hooks and actions below.
 import { useSyncExternalStore } from "react";
 
-import { addDays, todayISO } from "./farm-rules";
+import type { Json } from "@/integrations/supabase/types";
+
+import {
+  addDays,
+  clampGestation,
+  clampSoon,
+  daysBetween,
+  GESTATION_DAYS,
+  nextDue,
+  SOON_DAYS,
+  todayISO,
+} from "./farm-rules";
 
 export type SheepKind = "ewe" | "ram" | "lamb_m" | "lamb_f";
 export type SheepStatus = "healthy" | "watch" | "sick" | "sold" | "dead";
 export type TaskKind = "vaccine" | "treatment" | "checkup";
+export type Theme = "dark" | "light";
+
+export interface WeightEntry {
+  date: string;
+  kg: number;
+}
 
 export interface Sheep {
   id: string;
@@ -16,6 +33,11 @@ export interface Sheep {
   birthDate: string;
   weightKg: number;
   status: SheepStatus;
+  motherTag: string | null;
+  notes: string;
+  weights: WeightEntry[];
+  /** When and for how much the animal left the flock (sold or died). */
+  exit: { date: string; price: number | null } | null;
 }
 
 export interface HealthTask {
@@ -25,6 +47,8 @@ export interface HealthTask {
   target: string;
   dueDate: string;
   doneDate: string | null;
+  /** 0 means the task does not repeat. */
+  repeatDays: number;
 }
 
 export interface Mating {
@@ -45,11 +69,22 @@ export interface Txn {
   note: string;
 }
 
+export interface Settings {
+  farmName: string;
+  ownerName: string;
+  theme: Theme;
+  gestationDays: number;
+  soonDays: number;
+  /** True while the farm still shows the example data. */
+  isExample: boolean;
+}
+
 export interface FarmData {
   sheep: Sheep[];
   tasks: HealthTask[];
   matings: Mating[];
   txns: Txn[];
+  settings: Settings;
 }
 
 export const KIND_LABEL: Record<SheepKind, string> = {
@@ -82,12 +117,37 @@ export const EXPENSE_CATEGORIES = [
   "حاجات أخرى",
 ] as const;
 export const INCOME_CATEGORIES = ["بيع علالش", "بيع صوف", "بيع حليب", "مداخيل أخرى"] as const;
+export const SALE_CATEGORY = INCOME_CATEGORIES[0];
 
 export function isActive(s: Sheep): boolean {
   return s.status !== "sold" && s.status !== "dead";
 }
 
+const DEFAULT_SETTINGS: Settings = {
+  farmName: "ضيعتي",
+  ownerName: "",
+  theme: "dark",
+  gestationDays: GESTATION_DAYS,
+  soonDays: SOON_DAYS,
+  isExample: false,
+};
+
+const EMPTY: FarmData = { sheep: [], tasks: [], matings: [], txns: [], settings: DEFAULT_SETTINGS };
+
 // ---------- example data ----------
+function history(today: string, birthDate: string, kg: number, kind: SheepKind): WeightEntry[] {
+  const ageNow = Math.max(1, daysBetween(birthDate, today));
+  const lamb = kind === "lamb_m" || kind === "lamb_f";
+  const out: WeightEntry[] = [];
+  for (const back of [120, 90, 60, 30, 0]) {
+    const age = ageNow - back;
+    if (age < 0) continue;
+    const w = lamb ? 4 + (kg - 4) * (age / ageNow) : kg * (1 - back / 3000);
+    out.push({ date: addDays(today, -back), kg: Math.round(w * 10) / 10 });
+  }
+  return out;
+}
+
 function buildSeed(today: string): FarmData {
   const d = (n: number) => addDays(today, n);
   const rows: [string, SheepKind, string, number, number, SheepStatus][] = [
@@ -118,15 +178,22 @@ function buildSeed(today: string): FarmData {
     ["TN-0207", "lamb_m", "بربرين", 1, 10, "healthy"],
     ["TN-0208", "lamb_m", "بربرين", 6, 38, "sold"],
   ];
-  const sheep: Sheep[] = rows.map(([tag, kind, breed, months, weightKg, status], i) => ({
-    id: `s${i + 1}`,
-    tag,
-    kind,
-    breed,
-    birthDate: d(-Math.round(months * 30.44)),
-    weightKg,
-    status,
-  }));
+  const sheep: Sheep[] = rows.map(([tag, kind, breed, months, weightKg, status], i) => {
+    const birthDate = d(-Math.round(months * 30.44));
+    return {
+      id: `s${i + 1}`,
+      tag,
+      kind,
+      breed,
+      birthDate,
+      weightKg,
+      status,
+      motherTag: tag === "TN-0206" || tag === "TN-0207" ? "TN-0122" : null,
+      notes: "",
+      weights: history(today, birthDate, weightKg, kind),
+      exit: status === "sold" ? { date: d(-38), price: 780 } : null,
+    };
+  });
 
   const tasks: HealthTask[] = [
     {
@@ -136,6 +203,7 @@ function buildSeed(today: string): FarmData {
       target: "القطيع الكل",
       dueDate: d(-3),
       doneDate: null,
+      repeatDays: 0,
     },
     {
       id: "t2",
@@ -144,6 +212,7 @@ function buildSeed(today: string): FarmData {
       target: "TN-0117",
       dueDate: d(1),
       doneDate: null,
+      repeatDays: 0,
     },
     {
       id: "t3",
@@ -152,6 +221,7 @@ function buildSeed(today: string): FarmData {
       target: "النعاج الكل",
       dueDate: d(4),
       doneDate: null,
+      repeatDays: 0,
     },
     {
       id: "t4",
@@ -160,6 +230,7 @@ function buildSeed(today: string): FarmData {
       target: "العلالش الصغار",
       dueDate: d(18),
       doneDate: null,
+      repeatDays: 0,
     },
     {
       id: "t5",
@@ -168,6 +239,7 @@ function buildSeed(today: string): FarmData {
       target: "القطيع الكل",
       dueDate: d(-20),
       doneDate: d(-19),
+      repeatDays: 0,
     },
     {
       id: "t6",
@@ -176,6 +248,7 @@ function buildSeed(today: string): FarmData {
       target: "القطيع الكل",
       dueDate: d(-45),
       doneDate: d(-45),
+      repeatDays: 0,
     },
   ];
 
@@ -252,31 +325,53 @@ function buildSeed(today: string): FarmData {
     t("x19", -158, "income", "بيع علالش", 2340, "3 علالش"),
   ];
 
-  return { sheep, tasks, matings, txns };
+  return { sheep, tasks, matings, txns, settings: { ...DEFAULT_SETTINGS, isExample: true } };
 }
 
-// ---------- storage ----------
-const KEY = "3allouchi.farm.v1";
+/** Fills in anything an older or imported save is missing. Returns null when it is not a farm. */
+function normalize(raw: unknown): FarmData | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Partial<FarmData>;
+  if (!Array.isArray(r.sheep) || !Array.isArray(r.tasks)) return null;
+  if (!Array.isArray(r.matings) || !Array.isArray(r.txns)) return null;
+  const s = { ...DEFAULT_SETTINGS, ...(r.settings ?? {}) };
+  return {
+    sheep: r.sheep.map((x) => ({
+      ...x,
+      motherTag: x.motherTag ?? null,
+      notes: x.notes ?? "",
+      weights: Array.isArray(x.weights) ? x.weights : [],
+      exit: x.exit ?? null,
+    })),
+    tasks: r.tasks.map((x) => ({ ...x, repeatDays: x.repeatDays ?? 0 })),
+    matings: r.matings,
+    txns: r.txns,
+    settings: {
+      ...s,
+      theme: s.theme === "light" ? "light" : "dark",
+      gestationDays: clampGestation(s.gestationDays),
+      soonDays: clampSoon(s.soonDays),
+    },
+  };
+}
+
+// ---------- state and saving ----------
+export type SyncState = "idle" | "saving" | "saved" | "error";
+
+const LEGACY_KEY = "3allouchi.farm.v1";
+const THEME_KEY = "3allouchi.theme";
 let state: FarmData | null = null;
-let seedCache: FarmData | null = null;
+let userId: string | null = null;
+let sync: SyncState = "idle";
+let saving = false;
+let dirty = false;
 const listeners = new Set<() => void>();
 
-function seed(): FarmData {
-  seedCache ??= buildSeed(todayISO());
-  return seedCache;
-}
-
 function current(): FarmData {
-  return state ?? seed();
+  return state ?? EMPTY;
 }
 
-function commit(next: FarmData) {
-  state = next;
-  try {
-    window.localStorage.setItem(KEY, JSON.stringify(next));
-  } catch {
-    // Storage can be full or blocked; the screen still shows the change until reload.
-  }
+function emit() {
   for (const l of listeners) l();
 }
 
@@ -287,21 +382,118 @@ function subscribe(cb: () => void) {
   };
 }
 
-/** Load what this browser saved earlier. Call once on the client after the first render. */
-export function hydrateFarm() {
-  if (state) return;
+function setSync(next: SyncState) {
+  sync = next;
+  emit();
+}
+
+function applyTheme(theme: Theme) {
+  if (typeof document === "undefined") return;
+  document.documentElement.classList.toggle("dark", theme === "dark");
   try {
-    const raw = window.localStorage.getItem(KEY);
-    if (!raw) return;
-    state = JSON.parse(raw) as FarmData;
-    for (const l of listeners) l();
+    window.localStorage.setItem(THEME_KEY, theme);
   } catch {
-    // Unreadable saved data: keep the example data.
+    // The look still applies for this visit.
   }
 }
 
+async function push() {
+  if (!userId) return;
+  if (saving) {
+    dirty = true;
+    return;
+  }
+  saving = true;
+  setSync("saving");
+  const { supabase } = await import("@/integrations/supabase/client");
+  do {
+    dirty = false;
+    const { error } = await supabase.from("farms").upsert({
+      user_id: userId,
+      data: current() as unknown as NonNullable<Json>,
+      updated_at: new Date().toISOString(),
+    });
+    if (error) {
+      saving = false;
+      setSync("error");
+      return;
+    }
+  } while (dirty);
+  saving = false;
+  setSync("saved");
+}
+
+function commit(next: FarmData) {
+  const themeChanged = next.settings.theme !== current().settings.theme;
+  state = next;
+  if (themeChanged) applyTheme(next.settings.theme);
+  emit();
+  void push();
+}
+
+/** Loads the signed-in farmer's farm. A first sign-in keeps what this browser saved before. */
+export async function loadFarm(uid: string) {
+  if (userId === uid && state) return;
+  const { supabase } = await import("@/integrations/supabase/client");
+  const { data, error } = await supabase
+    .from("farms")
+    .select("data")
+    .eq("user_id", uid)
+    .maybeSingle();
+  if (error) throw new Error("farm_load_failed");
+  userId = uid;
+  const saved = data ? normalize(data.data) : null;
+  if (saved) {
+    state = saved;
+    sync = "saved";
+  } else {
+    let local: FarmData | null = null;
+    try {
+      const raw = window.localStorage.getItem(LEGACY_KEY);
+      local = raw ? normalize(JSON.parse(raw)) : null;
+      if (local && !local.settings.isExample)
+        local.settings.isExample = !raw?.includes('"settings"');
+    } catch {
+      local = null;
+    }
+    state = local ?? buildSeed(todayISO());
+    await push();
+    try {
+      window.localStorage.removeItem(LEGACY_KEY);
+    } catch {
+      // Nothing to clean up.
+    }
+  }
+  applyTheme(current().settings.theme);
+  emit();
+}
+
+/** Forgets the loaded farm when the farmer signs out. */
+export function resetFarm() {
+  state = null;
+  userId = null;
+  sync = "idle";
+  emit();
+}
+
+export function retrySave() {
+  void push();
+}
+
 export function useFarm(): FarmData {
-  return useSyncExternalStore(subscribe, current, seed);
+  return useSyncExternalStore(subscribe, current, current);
+}
+
+export function useSyncState(): SyncState {
+  return useSyncExternalStore(
+    subscribe,
+    () => sync,
+    () => "idle" as const,
+  );
+}
+
+export function getFarm(): FarmData {
+  return current();
 }
 
 function newId(): string {
@@ -317,7 +509,12 @@ function nextTag(sheep: readonly Sheep[], offset = 0): string {
   return `TN-${String(max + 1 + offset).padStart(4, "0")}`;
 }
 
-// ---------- actions ----------
+function patchSheep(id: string, fn: (s: Sheep) => Sheep): FarmData {
+  const f = current();
+  return { ...f, sheep: f.sheep.map((s) => (s.id === id ? fn(s) : s)) };
+}
+
+// ---------- flock ----------
 export function tagExists(tag: string): boolean {
   const t = tag.trim().toLowerCase();
   return current().sheep.some((s) => s.tag.toLowerCase() === t);
@@ -327,33 +524,105 @@ export function suggestTag(): string {
   return nextTag(current().sheep);
 }
 
-export function addSheep(input: Omit<Sheep, "id">) {
+export function addSheep(
+  input: Pick<Sheep, "tag" | "kind" | "breed" | "birthDate" | "weightKg" | "motherTag">,
+) {
   const f = current();
-  commit({ ...f, sheep: [{ ...input, id: newId() }, ...f.sheep] });
+  const sheep: Sheep = {
+    ...input,
+    id: newId(),
+    status: "healthy",
+    notes: "",
+    weights: [{ date: todayISO(), kg: input.weightKg }],
+    exit: null,
+  };
+  commit({ ...f, sheep: [sheep, ...f.sheep] });
 }
 
-export function setSheepStatus(id: string, status: SheepStatus) {
-  const f = current();
-  commit({ ...f, sheep: f.sheep.map((s) => (s.id === id ? { ...s, status } : s)) });
+export function updateSheep(
+  id: string,
+  patch: Partial<Pick<Sheep, "kind" | "breed" | "birthDate" | "notes" | "motherTag">>,
+) {
+  commit(patchSheep(id, (s) => ({ ...s, ...patch })));
 }
 
+/** Health state of an animal that is in the flock; also brings one back after a wrong exit. */
+export function setSheepStatus(id: string, status: "healthy" | "watch" | "sick") {
+  commit(patchSheep(id, (s) => ({ ...s, status, exit: null })));
+}
+
+export function logWeight(id: string, kg: number, date: string) {
+  commit(
+    patchSheep(id, (s) => {
+      const weights = [...s.weights.filter((w) => w.date !== date), { date, kg }].sort((a, b) =>
+        a.date.localeCompare(b.date),
+      );
+      return { ...s, weights, weightKg: weights[weights.length - 1]?.kg ?? kg };
+    }),
+  );
+}
+
+/** Marks the animal as sold and records the price as income. */
+export function sellSheep(id: string, price: number, date: string) {
+  const sheep = current().sheep.find((s) => s.id === id);
+  if (!sheep) return;
+  const next = patchSheep(id, (s) => ({ ...s, status: "sold", exit: { date, price } }));
+  const txn: Txn = {
+    id: newId(),
+    date,
+    type: "income",
+    category: SALE_CATEGORY,
+    amount: price,
+    note: `بيع ${sheep.tag}`,
+  };
+  commit({ ...next, txns: price > 0 ? [txn, ...next.txns] : next.txns });
+}
+
+export function markDead(id: string, date: string) {
+  commit(patchSheep(id, (s) => ({ ...s, status: "dead", exit: { date, price: null } })));
+}
+
+export function removeSheep(id: string) {
+  const f = current();
+  commit({ ...f, sheep: f.sheep.filter((s) => s.id !== id) });
+}
+
+// ---------- health ----------
 export function addTask(input: Omit<HealthTask, "id" | "doneDate">) {
   const f = current();
   commit({ ...f, tasks: [{ ...input, id: newId(), doneDate: null }, ...f.tasks] });
 }
 
-export function completeTask(id: string) {
+/** Marks a task done today; a repeating task gets its next date added. */
+export function completeTask(id: string): string | null {
   const f = current();
   const today = todayISO();
-  commit({ ...f, tasks: f.tasks.map((t) => (t.id === id ? { ...t, doneDate: today } : t)) });
+  const task = f.tasks.find((t) => t.id === id);
+  if (!task) return null;
+  const again = nextDue(today, task.repeatDays);
+  const tasks = f.tasks.map((t) => (t.id === id ? { ...t, doneDate: today } : t));
+  if (again) tasks.unshift({ ...task, id: newId(), dueDate: again, doneDate: null });
+  commit({ ...f, tasks });
+  return again;
 }
 
+export function removeTask(id: string) {
+  const f = current();
+  commit({ ...f, tasks: f.tasks.filter((t) => t.id !== id) });
+}
+
+// ---------- breeding ----------
 export function addMating(input: Pick<Mating, "eweTag" | "ramTag" | "matingDate">) {
   const f = current();
   commit({
     ...f,
     matings: [{ ...input, id: newId(), lambedDate: null, lambsCount: 0 }, ...f.matings],
   });
+}
+
+export function removeMating(id: string) {
+  const f = current();
+  commit({ ...f, matings: f.matings.filter((m) => m.id !== id) });
 }
 
 /** Marks the ewe as lambed and adds the newborn lambs to the flock. */
@@ -372,6 +641,10 @@ export function recordLambing(id: string, males: number, females: number, date: 
       birthDate: date,
       weightKg: 4,
       status: "healthy",
+      motherTag: mating.eweTag,
+      notes: "",
+      weights: [{ date, kg: 4 }],
+      exit: null,
     });
   }
   commit({
@@ -383,6 +656,7 @@ export function recordLambing(id: string, males: number, females: number, date: 
   });
 }
 
+// ---------- money ----------
 export function addTxn(input: Omit<Txn, "id">) {
   const f = current();
   commit({ ...f, txns: [{ ...input, id: newId() }, ...f.txns] });
@@ -391,4 +665,53 @@ export function addTxn(input: Omit<Txn, "id">) {
 export function removeTxn(id: string) {
   const f = current();
   commit({ ...f, txns: f.txns.filter((t) => t.id !== id) });
+}
+
+/** Puts back a transaction removed by mistake. */
+export function restoreTxn(txn: Txn) {
+  const f = current();
+  if (f.txns.some((t) => t.id === txn.id)) return;
+  commit({ ...f, txns: [txn, ...f.txns] });
+}
+
+// ---------- settings and data ----------
+export function updateSettings(patch: Partial<Settings>) {
+  const f = current();
+  const s = { ...f.settings, ...patch };
+  commit({
+    ...f,
+    settings: {
+      ...s,
+      gestationDays: clampGestation(s.gestationDays),
+      soonDays: clampSoon(s.soonDays),
+    },
+  });
+}
+
+/** Empties the farm so the farmer can enter the real flock; settings stay. */
+export function startFresh() {
+  commit({ ...EMPTY, settings: { ...current().settings, isExample: false } });
+}
+
+export function loadExample() {
+  const seed = buildSeed(todayISO());
+  commit({ ...seed, settings: { ...current().settings, isExample: true } });
+}
+
+export function exportFarm(): string {
+  return JSON.stringify(current(), null, 2);
+}
+
+/** Replaces the farm with a backup file's contents. False when the file is not a backup. */
+export function importFarm(text: string): boolean {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return false;
+  }
+  const next = normalize(parsed);
+  if (!next) return false;
+  commit(next);
+  return true;
 }
