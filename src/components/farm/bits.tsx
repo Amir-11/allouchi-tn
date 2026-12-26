@@ -237,7 +237,7 @@ export function Sparkline({ values, className }: { values: number[]; className?:
       viewBox="0 0 100 40"
       preserveAspectRatio="none"
       className={cn("h-24 w-full text-primary", className)}
-      dir="ltr"
+      style={{ direction: "ltr" }}
       aria-hidden="true"
     >
       <polygon points={`0,40 ${pts.join(" ")} 100,40`} fill="currentColor" opacity="0.14" />

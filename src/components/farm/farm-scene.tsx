@@ -288,7 +288,7 @@ export function FarmScene({
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
-      dir="ltr"
+      style={{ direction: "ltr" }}
       className="block h-auto w-full min-w-[720px] select-none"
       role="group"
       aria-label="الضيعة"
