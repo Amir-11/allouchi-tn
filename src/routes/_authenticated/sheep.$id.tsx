@@ -188,9 +188,9 @@ function SheepPage() {
               <Sparkline values={[...weights].reverse().map((w) => w.kg)} />
             </div>
           )}
-          <ul className="divide-y divide-border">
+          <ul className="boxes grid-cols-2 p-3 sm:grid-cols-3">
             {weights.slice(0, 6).map((w) => (
-              <li key={w.date} className="flex items-center justify-between px-4 py-2.5 text-sm">
+              <li key={w.date} className="grid gap-0.5 px-3 py-2.5 text-sm">
                 <span className="text-muted-foreground">{formatDate(w.date)}</span>
                 <span className="num font-semibold">{w.kg} كغ</span>
               </li>
@@ -205,7 +205,7 @@ function SheepPage() {
             {tasks.length === 0 ? (
               <Empty>ما فمّا حتى موعد خاص بالراس هذا.</Empty>
             ) : (
-              <ul className="divide-y divide-border">
+              <ul className="boxes p-3">
                 {tasks.map((t) => {
                   const st = taskState(t.dueDate, t.doneDate, today, farm.settings.soonDays);
                   return (
@@ -245,7 +245,7 @@ function SheepPage() {
 
           {matings.length + lambs.length > 0 ? (
             <Panel title="الولادات والأولاد">
-              <ul className="divide-y divide-border">
+              <ul className="boxes p-3">
                 {matings.map((m) => (
                   <li key={m.id} className="px-4 py-3 text-sm">
                     تلقيح نهار {formatDate(m.matingDate)} مع{" "}

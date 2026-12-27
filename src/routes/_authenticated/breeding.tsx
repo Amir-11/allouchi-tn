@@ -101,7 +101,7 @@ function BreedingPage() {
         {pregnant.length === 0 ? (
           <Empty icon={Baby}>ما فمّا حتى نعجة حامل مسجّلة.</Empty>
         ) : (
-          <ul className="divide-y divide-border">
+          <ul className="boxes p-3 md:grid-cols-2">
             {pregnant.map((m) => {
               const due = expectedLambing(m.matingDate, days);
               const left = daysBetween(today, due);
@@ -157,7 +157,7 @@ function BreedingPage() {
         {lambed.length === 0 ? (
           <Empty>مازال ما تسجّلت حتى ولادة.</Empty>
         ) : (
-          <ul className="divide-y divide-border">
+          <ul className="boxes p-3 sm:grid-cols-2 xl:grid-cols-3">
             {lambed.map((m) => (
               <li
                 key={m.id}

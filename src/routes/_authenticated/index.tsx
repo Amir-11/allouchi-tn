@@ -186,7 +186,7 @@ function Index() {
           {urgentTasks.length + nearLambings.length === 0 ? (
             <Empty icon={PartyPopper}>ما فمّا حتى حاجة مستعجلة. كل شي مريڨل.</Empty>
           ) : (
-            <ul className="divide-y divide-border">
+            <ul className="boxes p-3">
               {urgentTasks.map(({ t, state }) => (
                 <li key={t.id}>
                   <Link
@@ -276,7 +276,7 @@ function Index() {
           {recent.length === 0 ? (
             <Empty icon={Wallet}>مازال ما سجّلت حتى عملية.</Empty>
           ) : (
-            <ul className="divide-y divide-border">
+            <ul className="boxes p-3">
               {recent.map((t) => (
                 <li
                   key={t.id}

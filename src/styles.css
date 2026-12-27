@@ -129,7 +129,11 @@
   --sidebar-accent-foreground: oklch(0.22 0.025 55);
   --sidebar-border: oklch(0.22 0.025 55 / 15%);
   --sidebar-ring: oklch(0.52 0.14 45);
-  --gradient-glow: radial-gradient(60rem 30rem at 100% -10%, color-mix(in oklab, var(--primary) 10%, transparent), transparent 70%);
+  --gradient-glow: radial-gradient(
+    60rem 30rem at 100% -10%,
+    color-mix(in oklab, var(--primary) 10%, transparent),
+    transparent 70%
+  );
   --gradient-brand: linear-gradient(135deg, var(--primary), var(--primary-glow));
   --gradient-card: linear-gradient(180deg, var(--card), var(--card));
   --shadow-card: 0 1px 2px oklch(0.22 0.025 55 / 6%), 0 8px 24px -12px oklch(0.22 0.025 55 / 18%);
@@ -183,9 +187,23 @@
   --sidebar-accent-foreground: oklch(0.955 0.018 80);
   --sidebar-border: oklch(0.95 0.03 80 / 12%);
   --sidebar-ring: oklch(0.74 0.15 48);
-  --gradient-glow: radial-gradient(70rem 34rem at 100% -10%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 70%), radial-gradient(50rem 30rem at -10% 110%, color-mix(in oklab, var(--warning) 7%, transparent), transparent 70%);
+  --gradient-glow:
+    radial-gradient(
+      70rem 34rem at 100% -10%,
+      color-mix(in oklab, var(--primary) 16%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50rem 30rem at -10% 110%,
+      color-mix(in oklab, var(--warning) 7%, transparent),
+      transparent 70%
+    );
   --gradient-brand: linear-gradient(135deg, var(--primary), var(--primary-glow));
-  --gradient-card: linear-gradient(180deg, color-mix(in oklab, var(--card) 92%, white), var(--card) 40%);
+  --gradient-card: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--card) 92%, white),
+    var(--card) 40%
+  );
   --shadow-card: inset 0 1px 0 oklch(1 0 0 / 6%), 0 12px 32px -18px oklch(0 0 0 / 80%);
   --shadow-glow: 0 8px 26px -10px color-mix(in oklab, var(--primary) 70%, transparent);
   --sim-grass: oklch(0.42 0.1 148);
@@ -204,6 +222,18 @@
   background-image: var(--gradient-card);
   background-color: var(--card);
   box-shadow: var(--shadow-card);
+}
+
+/* A list shown as separate boxes: one bordered box per item. */
+@utility boxes {
+  display: grid;
+  gap: 0.75rem;
+  & > li {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: color-mix(in oklab, var(--muted) 55%, var(--card));
+  }
 }
 
 @utility bg-brand {

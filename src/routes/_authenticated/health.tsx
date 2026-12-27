@@ -129,20 +129,22 @@ function HealthPage() {
         ))}
       </div>
 
-      <Panel>
+      <>
         {rows.length === 0 ? (
-          <Empty icon={Syringe}>
-            {show === "done" ? "مازال ما تعملت حتى حاجة." : "ما فمّا حتى موعد. كل شي تعمل."}
-          </Empty>
+          <Panel>
+            <Empty icon={Syringe}>
+              {show === "done" ? "مازال ما تعملت حتى حاجة." : "ما فمّا حتى موعد. كل شي تعمل."}
+            </Empty>
+          </Panel>
         ) : (
-          <ul className="divide-y divide-border">
+          <ul className="boxes sm:grid-cols-2 xl:grid-cols-3">
             {rows.map(({ t, state }) => (
               <li
                 key={t.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 px-4 py-4 md:grid-cols-[minmax(0,1fr)_auto_auto_auto]"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 px-4 py-4"
               >
                 <div className="min-w-0">
-                  <p className="truncate font-medium">{t.title}</p>
+                  <p className="font-medium">{t.title}</p>
                   <p className="truncate text-sm text-muted-foreground">
                     {TASK_KIND_LABEL[t.kind]} · {t.target} ·{" "}
                     {state === "done" && t.doneDate
@@ -156,7 +158,7 @@ function HealthPage() {
                 <Pill tone={STATE[state].tone}>{STATE[state].label}</Pill>
                 <div
                   className={cn(
-                    "col-span-2 grid gap-2 md:col-span-2 md:flex",
+                    "col-span-2 grid gap-2",
                     state === "done" ? "justify-items-start" : "grid-cols-[minmax(0,1fr)_auto]",
                   )}
                 >
@@ -200,7 +202,7 @@ function HealthPage() {
             ))}
           </ul>
         )}
-      </Panel>
+      </>
     </>
   );
 }

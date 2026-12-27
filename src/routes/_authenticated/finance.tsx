@@ -205,7 +205,7 @@ function FinancePage() {
         {rows.length === 0 ? (
           <Empty icon={Wallet}>ما فمّا حتى عملية هنا.</Empty>
         ) : (
-          <ul className="divide-y divide-border">
+          <ul className="boxes p-3 lg:grid-cols-2">
             {rows.map((t) => (
               <li
                 key={t.id}

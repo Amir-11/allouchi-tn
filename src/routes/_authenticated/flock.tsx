@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronLeft, Plus, Search, Tags } from "lucide-react";
+import { Plus, Search, Tags } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -173,54 +173,52 @@ function FlockPage() {
         ))}
       </div>
 
-      <Panel>
-        {rows.length === 0 ? (
+      {rows.length === 0 ? (
+        <Panel>
           <Empty icon={Tags}>
             {farm.sheep.length === 0
               ? "القطيع فارغ. ابدا بـ «زيد راس»."
               : "ما لقينا حتى راس بالبحث هذا."}
           </Empty>
-        ) : (
-          <>
-            <div className="hidden grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_9rem_1rem] gap-3 border-b border-border px-4 py-2.5 text-xs font-medium text-muted-foreground md:grid">
-              <span>الراس</span>
-              <span>العمر</span>
-              <span>الوزن</span>
-              <span>الحالة</span>
-              <span />
-            </div>
-            <ul className="divide-y divide-border">
-              {rows.map((s) => (
-                <li key={s.id}>
-                  <Link
-                    to="/sheep/$id"
-                    params={{ id: s.id }}
-                    aria-label={`حلّ ${s.tag}`}
-                    className="grid min-h-16 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 px-4 py-3 hover:bg-accent/40 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_9rem_1rem]"
-                  >
-                    <div className="min-w-0">
+        </Panel>
+      ) : (
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {rows.map((s) => (
+            <li key={s.id}>
+              <Link
+                to="/sheep/$id"
+                params={{ id: s.id }}
+                aria-label={`حلّ ${s.tag}`}
+                className="surface grid h-full gap-3 p-4 transition-colors hover:border-primary/60"
+              >
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+                  <div className="min-w-0">
+                    <p className="text-lg leading-tight">
                       <TagText>{s.tag}</TagText>
-                      <p className="truncate text-sm text-muted-foreground">
-                        {KIND_LABEL[s.kind]} · {s.breed}
-                        <span className="md:hidden">
-                          {" "}
-                          · {ageLabel(s.birthDate, today)} · {s.weightKg} كغ
-                        </span>
-                      </p>
-                    </div>
-                    <p className="hidden text-sm md:block">{ageLabel(s.birthDate, today)}</p>
-                    <p className="num hidden text-sm md:block">{s.weightKg} كغ</p>
-                    <div>
-                      <Pill tone={STATUS_TONE[s.status]}>{STATUS_LABEL[s.status]}</Pill>
-                    </div>
-                    <ChevronLeft className="size-4 shrink-0 text-muted-foreground" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </Panel>
+                    </p>
+                    <p className="mt-1 truncate text-sm text-muted-foreground">
+                      {KIND_LABEL[s.kind]} · {s.breed}
+                    </p>
+                  </div>
+                  <Pill tone={STATUS_TONE[s.status]}>{STATUS_LABEL[s.status]}</Pill>
+                </div>
+                <dl className="grid grid-cols-2 gap-2">
+                  <div className="rounded-lg border border-border bg-muted/60 px-3 py-2">
+                    <dt className="text-xs text-muted-foreground">العمر</dt>
+                    <dd className="mt-0.5 truncate font-semibold">
+                      {ageLabel(s.birthDate, today)}
+                    </dd>
+                  </div>
+                  <div className="rounded-lg border border-border bg-muted/60 px-3 py-2">
+                    <dt className="text-xs text-muted-foreground">الوزن</dt>
+                    <dd className="num mt-0.5 truncate font-semibold">{s.weightKg} كغ</dd>
+                  </div>
+                </dl>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
       <p className="mt-3 text-center text-xs text-muted-foreground">
         {rows.length} من {farm.sheep.length}
       </p>
