@@ -3,7 +3,6 @@ import {
   Baby,
   Check,
   CloudOff,
-  LayoutDashboard,
   Loader2,
   Map as MapIcon,
   Settings,
@@ -16,9 +15,8 @@ import type { ReactNode } from "react";
 import { retrySave, useFarm, useSyncState } from "@/lib/farm-store";
 
 const NAV = [
-  { to: "/", label: "الرئيسية", icon: LayoutDashboard },
+  { to: "/", label: "الضيعة", icon: MapIcon },
   { to: "/flock", label: "القطيع", icon: Tags },
-  { to: "/farm", label: "الضيعة", icon: MapIcon },
   { to: "/health", label: "الصحة", icon: Syringe },
   { to: "/breeding", label: "الولادات", icon: Baby },
   { to: "/finance", label: "الفلوس", icon: Wallet },
@@ -132,7 +130,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <nav
         aria-label="القائمة"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-sidebar-border bg-sidebar/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-sidebar-border bg-sidebar/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
         {NAV.map(({ to, label, icon: Icon }) => (
           <Link

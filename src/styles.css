@@ -63,14 +63,6 @@
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --shadow-card: var(--shadow-card);
   --shadow-glow: var(--shadow-glow);
-  --color-sim-grass: var(--sim-grass);
-  --color-sim-grass-dark: var(--sim-grass-dark);
-  --color-sim-soil: var(--sim-soil);
-  --color-sim-wood: var(--sim-wood);
-  --color-sim-wool: var(--sim-wool);
-  --color-sim-face: var(--sim-face);
-  --color-sim-water: var(--sim-water);
-  --color-sim-sky: var(--sim-sky);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -138,14 +130,40 @@
   --gradient-card: linear-gradient(180deg, var(--card), var(--card));
   --shadow-card: 0 1px 2px oklch(0.21 0 0 / 6%), 0 8px 24px -12px oklch(0.21 0 0 / 18%);
   --shadow-glow: 0 6px 20px -8px color-mix(in oklab, var(--primary) 60%, transparent);
-  --sim-grass: oklch(0.8 0.12 140);
-  --sim-grass-dark: oklch(0.72 0.13 142);
-  --sim-soil: oklch(0.78 0.06 75);
-  --sim-wood: oklch(0.5 0.07 55);
-  --sim-wool: oklch(0.98 0.01 90);
-  --sim-face: oklch(0.28 0.02 260);
-  --sim-water: oklch(0.72 0.1 225);
-  --sim-sky: oklch(0.9 0.05 220);
+  /* The farm drawing keeps its own daylight colors in both looks. */
+  --sim-grass: oklch(0.73 0.15 138);
+  --sim-grass-dark: oklch(0.63 0.15 141);
+  --sim-grass-light: oklch(0.82 0.15 130);
+  --sim-leaf: oklch(0.6 0.15 145);
+  --sim-leaf-dark: oklch(0.47 0.12 150);
+  --sim-soil: oklch(0.76 0.07 78);
+  --sim-soil-dark: oklch(0.62 0.07 70);
+  --sim-straw: oklch(0.83 0.08 88);
+  --sim-hay: oklch(0.87 0.14 93);
+  --sim-hay-dark: oklch(0.7 0.13 80);
+  --sim-wood: oklch(0.45 0.08 52);
+  --sim-wood-light: oklch(0.63 0.09 62);
+  --sim-wool: oklch(0.985 0.008 90);
+  --sim-wool-shade: oklch(0.86 0.025 80);
+  --sim-face: oklch(0.27 0.02 50);
+  --sim-ink: oklch(0.22 0.04 150);
+  --sim-water: oklch(0.7 0.12 228);
+  --sim-water-light: oklch(0.86 0.07 215);
+  --sim-glass: oklch(0.85 0.07 220);
+  --sim-wall: oklch(0.965 0.012 90);
+  --sim-wall-warm: oklch(0.93 0.08 92);
+  --sim-wall-shade: oklch(0.84 0.025 85);
+  --sim-roof: oklch(0.34 0.03 265);
+  --sim-barn: oklch(0.58 0.2 27);
+  --sim-barn-dark: oklch(0.45 0.16 27);
+  --sim-clinic: oklch(0.67 0.12 190);
+  --sim-clinic-dark: oklch(0.5 0.1 195);
+  --sim-nursery: oklch(0.74 0.15 5);
+  --sim-nursery-dark: oklch(0.58 0.16 5);
+  --sim-bank: oklch(0.6 0.15 265);
+  --sim-bank-dark: oklch(0.42 0.13 268);
+  --sim-gold: oklch(0.85 0.16 90);
+  --sim-gold-dark: oklch(0.66 0.14 75);
 }
 
 .dark {
@@ -206,14 +224,6 @@
   );
   --shadow-card: inset 0 1px 0 oklch(1 0 0 / 6%), 0 12px 32px -18px oklch(0 0 0 / 80%);
   --shadow-glow: 0 8px 26px -10px color-mix(in oklab, var(--primary) 60%, transparent);
-  --sim-grass: oklch(0.42 0.1 148);
-  --sim-grass-dark: oklch(0.36 0.09 150);
-  --sim-soil: oklch(0.4 0.05 70);
-  --sim-wood: oklch(0.56 0.08 55);
-  --sim-wool: oklch(0.96 0.01 90);
-  --sim-face: oklch(0.2 0.02 260);
-  --sim-water: oklch(0.6 0.11 230);
-  --sim-sky: oklch(0.24 0.04 250);
 }
 
 @utility surface {
@@ -257,5 +267,64 @@
     background-attachment: fixed;
     min-height: 100dvh;
     font-family: var(--font-sans);
+  }
+}
+
+/* Farm drawing: buildings lift when pointed at, sheep step and bob while they walk. */
+.sim-place,
+.sim-sheep {
+  cursor: pointer;
+  outline: none;
+}
+.sim-lift {
+  transition: transform 0.18s ease-out;
+}
+.sim-place:hover .sim-lift,
+.sim-place:focus-visible .sim-lift {
+  transform: translateY(-6px);
+}
+.sim-place:hover .sim-tag,
+.sim-place:focus-visible .sim-tag,
+.sim-sheep:focus-visible circle:first-child {
+  stroke: var(--primary);
+  stroke-opacity: 1;
+  stroke-width: 3px;
+}
+.sim-leg-a,
+.sim-leg-b,
+.sim-spin {
+  transform-box: fill-box;
+  transform-origin: center top;
+}
+.sim-spin {
+  transform-origin: center;
+  animation: sim-spin 14s linear infinite;
+}
+[data-walk] .sim-bob {
+  animation: sim-bob 0.36s ease-in-out infinite;
+}
+[data-walk] .sim-leg-a {
+  animation: sim-step 0.36s ease-in-out infinite;
+}
+[data-walk] .sim-leg-b {
+  animation: sim-step 0.36s ease-in-out infinite reverse;
+}
+@keyframes sim-bob {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes sim-step {
+  0%,
+  100% {
+    transform: rotate(-20deg);
+  }
+  50% {
+    transform: rotate(20deg);
+  }
+}
+@keyframes sim-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
