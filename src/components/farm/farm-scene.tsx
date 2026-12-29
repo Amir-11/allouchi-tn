@@ -48,7 +48,7 @@ const LAYOUTS: Record<SceneLayout, Layout> = {
       health: { x: 410, y: 228 },
       breeding: { x: 690, y: 228 },
       finance: { x: 960, y: 228 },
-      settings: { x: 1020, y: 748 },
+      settings: { x: 1005, y: 748 },
     },
     pens: {
       watch: { x: 288, y: 292, w: 118, h: 130 },
@@ -490,7 +490,11 @@ function Bank() {
         stroke="var(--sim-gold-dark)"
         strokeWidth="3"
       />
-      <path d="M0 -130 V-118 M-4 -127 H4 M-4 -121 H4" stroke="var(--sim-gold-dark)" strokeWidth="2.5" />
+      <path
+        d="M0 -130 V-118 M-4 -127 H4 M-4 -121 H4"
+        stroke="var(--sim-gold-dark)"
+        strokeWidth="2.5"
+      />
       {[-88, -58, 46, 76].map((x) => (
         <g key={x}>
           <rect x={x} y="-88" width="12" height="78" fill="var(--sim-wool)" />
@@ -538,7 +542,14 @@ function Windmill({ turning }: { turning: boolean }) {
       <path d="M8 0 L5 -94 H16 L27 0 Z" fill="var(--sim-wall-shade)" />
       <path d="M-21 -92 Q0 -124 21 -92 Z" fill="var(--sim-barn)" />
       <path d="M-9 0 V-20 a9 9 0 0 1 18 0 V0 Z" fill="var(--sim-wood)" />
-      <circle cx="0" cy="-54" r="6.5" fill="var(--sim-glass)" stroke="var(--sim-wood)" strokeWidth="2.5" />
+      <circle
+        cx="0"
+        cy="-54"
+        r="6.5"
+        fill="var(--sim-glass)"
+        stroke="var(--sim-wood)"
+        strokeWidth="2.5"
+      />
       <g transform="translate(0 -98)">
         <g className={turning ? "sim-spin" : undefined}>
           {[0, 90, 180, 270].map((deg) => (
@@ -645,10 +656,42 @@ function SheepShape({ sheep, selected }: { sheep: Sheep; selected: boolean }) {
       <ellipse cx="0" cy="17" rx="23" ry="6" fill="var(--sim-ink)" opacity="0.22" />
       <g className="sim-bob">
         <g data-flip="">
-          <rect className="sim-leg-a" x="-13" y="4" width="4.5" height="13" rx="2" fill="var(--sim-face)" />
-          <rect className="sim-leg-b" x="-7" y="4" width="4.5" height="13" rx="2" fill="var(--sim-face)" />
-          <rect className="sim-leg-b" x="5" y="4" width="4.5" height="13" rx="2" fill="var(--sim-face)" />
-          <rect className="sim-leg-a" x="11" y="4" width="4.5" height="13" rx="2" fill="var(--sim-face)" />
+          <rect
+            className="sim-leg-a"
+            x="-13"
+            y="4"
+            width="4.5"
+            height="13"
+            rx="2"
+            fill="var(--sim-face)"
+          />
+          <rect
+            className="sim-leg-b"
+            x="-7"
+            y="4"
+            width="4.5"
+            height="13"
+            rx="2"
+            fill="var(--sim-face)"
+          />
+          <rect
+            className="sim-leg-b"
+            x="5"
+            y="4"
+            width="4.5"
+            height="13"
+            rx="2"
+            fill="var(--sim-face)"
+          />
+          <rect
+            className="sim-leg-a"
+            x="11"
+            y="4"
+            width="4.5"
+            height="13"
+            rx="2"
+            fill="var(--sim-face)"
+          />
           <circle cx="-21" cy="-3" r="5" fill="var(--sim-wool-shade)" />
           <g fill="var(--sim-wool-shade)" transform="translate(0 3)">
             {WOOL.map(([cx, cy, rx, ry]) => (
@@ -660,7 +703,14 @@ function SheepShape({ sheep, selected }: { sheep: Sheep; selected: boolean }) {
               <ellipse key={cx} cx={cx} cy={cy} rx={rx} ry={ry} />
             ))}
           </g>
-          <ellipse cx="14" cy="-10" rx="5.5" ry="2.8" fill="var(--sim-face)" transform="rotate(-24 14 -10)" />
+          <ellipse
+            cx="14"
+            cy="-10"
+            rx="5.5"
+            ry="2.8"
+            fill="var(--sim-face)"
+            transform="rotate(-24 14 -10)"
+          />
           <ellipse cx="21" cy="-6.5" rx="8.5" ry="7.5" fill="var(--sim-face)" />
           <circle cx="17" cy="-14" r="5.5" fill="var(--sim-wool)" />
           <circle cx="24" cy="-8.5" r="1.9" fill="var(--sim-wool)" />
@@ -951,7 +1001,12 @@ export function FarmScene({
       {/* feed trough */}
       <g transform={`translate(${L.trough.x} ${L.trough.y})`}>
         <ellipse cx="0" cy="26" rx="92" ry="9" fill="var(--sim-ink)" opacity="0.18" />
-        <path d="M-70 18 v10 M70 18 v10" stroke="var(--sim-wood)" strokeWidth="7" strokeLinecap="round" />
+        <path
+          d="M-70 18 v10 M70 18 v10"
+          stroke="var(--sim-wood)"
+          strokeWidth="7"
+          strokeLinecap="round"
+        />
         <path d="M-86 0 H86 L76 24 H-76 Z" fill="var(--sim-wood)" />
         <path
           d="M-78 3 H78 L74 12 H-74 Z"
