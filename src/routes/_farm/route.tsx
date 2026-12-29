@@ -1,25 +1,14 @@
-import {
-  createFileRoute,
-  Outlet,
-  redirect,
-  type ErrorComponentProps,
-} from "@tanstack/react-router";
+import { createFileRoute, Outlet, type ErrorComponentProps } from "@tanstack/react-router";
 
 import { AppShell, Logo } from "@/components/farm/app-shell";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
 import { loadFarm } from "@/lib/farm-store";
 
-// Every screen under this folder needs a signed-in farmer. The session lives in the browser,
-// so this gate runs there only.
-export const Route = createFileRoute("/_authenticated")({
+// Every screen of the app sits inside the shell. The farm is saved on this device, so it is
+// loaded in the browser only; there is no sign-in.
+export const Route = createFileRoute("/_farm")({
   ssr: false,
-  beforeLoad: async () => {
-    const { data } = await supabase.auth.getUser();
-    if (!data.user) throw redirect({ to: "/auth" });
-    return { user: { id: data.user.id, email: data.user.email ?? "" } };
-  },
-  loader: ({ context }) => loadFarm(context.user.id),
+  loader: () => loadFarm(),
   pendingComponent: Splash,
   errorComponent: LoadError,
   component: () => (
@@ -46,7 +35,7 @@ function LoadError({ reset }: ErrorComponentProps) {
       <div className="max-w-sm text-center">
         <Logo className="mx-auto size-14" />
         <h1 className="mt-4 text-xl font-bold">ما نجّمناش نجيبو المعطيات</h1>
-        <p className="mt-2 text-sm text-muted-foreground">ثبّت في الأنترنات وعاود جرّب.</p>
+        <p className="mt-2 text-sm text-muted-foreground">عاود جرّب بعد شوية.</p>
         <Button
           className="mt-6 h-11 px-6"
           onClick={() => {

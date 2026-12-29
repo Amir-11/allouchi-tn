@@ -9,19 +9,19 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as FarmRouteRouteImport } from './routes/_farm/route'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
-import { Route as AuthenticatedBreedingRouteImport } from './routes/_authenticated/breeding'
-import { Route as AuthenticatedFarmRouteImport } from './routes/_authenticated/farm'
-import { Route as AuthenticatedFinanceRouteImport } from './routes/_authenticated/finance'
-import { Route as AuthenticatedFlockRouteImport } from './routes/_authenticated/flock'
-import { Route as AuthenticatedHealthRouteImport } from './routes/_authenticated/health'
-import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
-import { Route as AuthenticatedSheepIdRouteImport } from './routes/_authenticated/sheep.$id'
+import { Route as FarmIndexRouteImport } from './routes/_farm/index'
+import { Route as FarmBreedingRouteImport } from './routes/_farm/breeding'
+import { Route as FarmFarmRouteImport } from './routes/_farm/farm'
+import { Route as FarmFinanceRouteImport } from './routes/_farm/finance'
+import { Route as FarmFlockRouteImport } from './routes/_farm/flock'
+import { Route as FarmHealthRouteImport } from './routes/_farm/health'
+import { Route as FarmSettingsRouteImport } from './routes/_farm/settings'
+import { Route as FarmSheepIdRouteImport } from './routes/_farm/sheep.$id'
 
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
+const FarmRouteRoute = FarmRouteRouteImport.update({
+  id: '/_farm',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -29,81 +29,81 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
+const FarmIndexRoute = FarmIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AuthenticatedRouteRoute,
+  getParentRoute: () => FarmRouteRoute,
 } as any)
-const AuthenticatedBreedingRoute = AuthenticatedBreedingRouteImport.update({
+const FarmBreedingRoute = FarmBreedingRouteImport.update({
   id: '/breeding',
   path: '/breeding',
-  getParentRoute: () => AuthenticatedRouteRoute,
+  getParentRoute: () => FarmRouteRoute,
 } as any)
-const AuthenticatedFarmRoute = AuthenticatedFarmRouteImport.update({
+const FarmFarmRoute = FarmFarmRouteImport.update({
   id: '/farm',
   path: '/farm',
-  getParentRoute: () => AuthenticatedRouteRoute,
+  getParentRoute: () => FarmRouteRoute,
 } as any)
-const AuthenticatedFinanceRoute = AuthenticatedFinanceRouteImport.update({
+const FarmFinanceRoute = FarmFinanceRouteImport.update({
   id: '/finance',
   path: '/finance',
-  getParentRoute: () => AuthenticatedRouteRoute,
+  getParentRoute: () => FarmRouteRoute,
 } as any)
-const AuthenticatedFlockRoute = AuthenticatedFlockRouteImport.update({
+const FarmFlockRoute = FarmFlockRouteImport.update({
   id: '/flock',
   path: '/flock',
-  getParentRoute: () => AuthenticatedRouteRoute,
+  getParentRoute: () => FarmRouteRoute,
 } as any)
-const AuthenticatedHealthRoute = AuthenticatedHealthRouteImport.update({
+const FarmHealthRoute = FarmHealthRouteImport.update({
   id: '/health',
   path: '/health',
-  getParentRoute: () => AuthenticatedRouteRoute,
+  getParentRoute: () => FarmRouteRoute,
 } as any)
-const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+const FarmSettingsRoute = FarmSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
-  getParentRoute: () => AuthenticatedRouteRoute,
+  getParentRoute: () => FarmRouteRoute,
 } as any)
-const AuthenticatedSheepIdRoute = AuthenticatedSheepIdRouteImport.update({
+const FarmSheepIdRoute = FarmSheepIdRouteImport.update({
   id: '/sheep/$id',
   path: '/sheep/$id',
-  getParentRoute: () => AuthenticatedRouteRoute,
+  getParentRoute: () => FarmRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof AuthenticatedIndexRoute
+  '/': typeof FarmIndexRoute
   '/auth': typeof AuthRoute
-  '/breeding': typeof AuthenticatedBreedingRoute
-  '/farm': typeof AuthenticatedFarmRoute
-  '/finance': typeof AuthenticatedFinanceRoute
-  '/flock': typeof AuthenticatedFlockRoute
-  '/health': typeof AuthenticatedHealthRoute
-  '/settings': typeof AuthenticatedSettingsRoute
-  '/sheep/$id': typeof AuthenticatedSheepIdRoute
+  '/breeding': typeof FarmBreedingRoute
+  '/farm': typeof FarmFarmRoute
+  '/finance': typeof FarmFinanceRoute
+  '/flock': typeof FarmFlockRoute
+  '/health': typeof FarmHealthRoute
+  '/settings': typeof FarmSettingsRoute
+  '/sheep/$id': typeof FarmSheepIdRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
-  '/breeding': typeof AuthenticatedBreedingRoute
-  '/farm': typeof AuthenticatedFarmRoute
-  '/finance': typeof AuthenticatedFinanceRoute
-  '/flock': typeof AuthenticatedFlockRoute
-  '/health': typeof AuthenticatedHealthRoute
-  '/settings': typeof AuthenticatedSettingsRoute
-  '/': typeof AuthenticatedIndexRoute
-  '/sheep/$id': typeof AuthenticatedSheepIdRoute
+  '/breeding': typeof FarmBreedingRoute
+  '/farm': typeof FarmFarmRoute
+  '/finance': typeof FarmFinanceRoute
+  '/flock': typeof FarmFlockRoute
+  '/health': typeof FarmHealthRoute
+  '/settings': typeof FarmSettingsRoute
+  '/': typeof FarmIndexRoute
+  '/sheep/$id': typeof FarmSheepIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/_farm': typeof FarmRouteRouteWithChildren
   '/auth': typeof AuthRoute
-  '/_authenticated/breeding': typeof AuthenticatedBreedingRoute
-  '/_authenticated/farm': typeof AuthenticatedFarmRoute
-  '/_authenticated/finance': typeof AuthenticatedFinanceRoute
-  '/_authenticated/flock': typeof AuthenticatedFlockRoute
-  '/_authenticated/health': typeof AuthenticatedHealthRoute
-  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
-  '/_authenticated/': typeof AuthenticatedIndexRoute
-  '/_authenticated/sheep/$id': typeof AuthenticatedSheepIdRoute
+  '/_farm/breeding': typeof FarmBreedingRoute
+  '/_farm/farm': typeof FarmFarmRoute
+  '/_farm/finance': typeof FarmFinanceRoute
+  '/_farm/flock': typeof FarmFlockRoute
+  '/_farm/health': typeof FarmHealthRoute
+  '/_farm/settings': typeof FarmSettingsRoute
+  '/_farm/': typeof FarmIndexRoute
+  '/_farm/sheep/$id': typeof FarmSheepIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -130,30 +130,30 @@ export interface FileRouteTypes {
     | '/sheep/$id'
   id:
     | '__root__'
-    | '/_authenticated'
+    | '/_farm'
     | '/auth'
-    | '/_authenticated/breeding'
-    | '/_authenticated/farm'
-    | '/_authenticated/finance'
-    | '/_authenticated/flock'
-    | '/_authenticated/health'
-    | '/_authenticated/settings'
-    | '/_authenticated/'
-    | '/_authenticated/sheep/$id'
+    | '/_farm/breeding'
+    | '/_farm/farm'
+    | '/_farm/finance'
+    | '/_farm/flock'
+    | '/_farm/health'
+    | '/_farm/settings'
+    | '/_farm/'
+    | '/_farm/sheep/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  FarmRouteRoute: typeof FarmRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/_authenticated': {
-      id: '/_authenticated'
+    '/_farm': {
+      id: '/_farm'
       path: ''
       fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      preLoaderRoute: typeof FarmRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -163,92 +163,93 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/': {
-      id: '/_authenticated/'
+    '/_farm/': {
+      id: '/_farm/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      preLoaderRoute: typeof FarmIndexRouteImport
+      parentRoute: typeof FarmRouteRoute
     }
-    '/_authenticated/breeding': {
-      id: '/_authenticated/breeding'
+    '/_farm/breeding': {
+      id: '/_farm/breeding'
       path: '/breeding'
       fullPath: '/breeding'
-      preLoaderRoute: typeof AuthenticatedBreedingRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      preLoaderRoute: typeof FarmBreedingRouteImport
+      parentRoute: typeof FarmRouteRoute
     }
-    '/_authenticated/farm': {
-      id: '/_authenticated/farm'
+    '/_farm/farm': {
+      id: '/_farm/farm'
       path: '/farm'
       fullPath: '/farm'
-      preLoaderRoute: typeof AuthenticatedFarmRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      preLoaderRoute: typeof FarmFarmRouteImport
+      parentRoute: typeof FarmRouteRoute
     }
-    '/_authenticated/finance': {
-      id: '/_authenticated/finance'
+    '/_farm/finance': {
+      id: '/_farm/finance'
       path: '/finance'
       fullPath: '/finance'
-      preLoaderRoute: typeof AuthenticatedFinanceRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      preLoaderRoute: typeof FarmFinanceRouteImport
+      parentRoute: typeof FarmRouteRoute
     }
-    '/_authenticated/flock': {
-      id: '/_authenticated/flock'
+    '/_farm/flock': {
+      id: '/_farm/flock'
       path: '/flock'
       fullPath: '/flock'
-      preLoaderRoute: typeof AuthenticatedFlockRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      preLoaderRoute: typeof FarmFlockRouteImport
+      parentRoute: typeof FarmRouteRoute
     }
-    '/_authenticated/health': {
-      id: '/_authenticated/health'
+    '/_farm/health': {
+      id: '/_farm/health'
       path: '/health'
       fullPath: '/health'
-      preLoaderRoute: typeof AuthenticatedHealthRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      preLoaderRoute: typeof FarmHealthRouteImport
+      parentRoute: typeof FarmRouteRoute
     }
-    '/_authenticated/settings': {
-      id: '/_authenticated/settings'
+    '/_farm/settings': {
+      id: '/_farm/settings'
       path: '/settings'
       fullPath: '/settings'
-      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      preLoaderRoute: typeof FarmSettingsRouteImport
+      parentRoute: typeof FarmRouteRoute
     }
-    '/_authenticated/sheep/$id': {
-      id: '/_authenticated/sheep/$id'
+    '/_farm/sheep/$id': {
+      id: '/_farm/sheep/$id'
       path: '/sheep/$id'
       fullPath: '/sheep/$id'
-      preLoaderRoute: typeof AuthenticatedSheepIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      preLoaderRoute: typeof FarmSheepIdRouteImport
+      parentRoute: typeof FarmRouteRoute
     }
   }
 }
 
-interface AuthenticatedRouteRouteChildren {
-  AuthenticatedBreedingRoute: typeof AuthenticatedBreedingRoute
-  AuthenticatedFarmRoute: typeof AuthenticatedFarmRoute
-  AuthenticatedFinanceRoute: typeof AuthenticatedFinanceRoute
-  AuthenticatedFlockRoute: typeof AuthenticatedFlockRoute
-  AuthenticatedHealthRoute: typeof AuthenticatedHealthRoute
-  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
-  AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
-  AuthenticatedSheepIdRoute: typeof AuthenticatedSheepIdRoute
+interface FarmRouteRouteChildren {
+  FarmBreedingRoute: typeof FarmBreedingRoute
+  FarmFarmRoute: typeof FarmFarmRoute
+  FarmFinanceRoute: typeof FarmFinanceRoute
+  FarmFlockRoute: typeof FarmFlockRoute
+  FarmHealthRoute: typeof FarmHealthRoute
+  FarmSettingsRoute: typeof FarmSettingsRoute
+  FarmIndexRoute: typeof FarmIndexRoute
+  FarmSheepIdRoute: typeof FarmSheepIdRoute
 }
 
-const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedBreedingRoute: AuthenticatedBreedingRoute,
-  AuthenticatedFarmRoute: AuthenticatedFarmRoute,
-  AuthenticatedFinanceRoute: AuthenticatedFinanceRoute,
-  AuthenticatedFlockRoute: AuthenticatedFlockRoute,
-  AuthenticatedHealthRoute: AuthenticatedHealthRoute,
-  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
-  AuthenticatedIndexRoute: AuthenticatedIndexRoute,
-  AuthenticatedSheepIdRoute: AuthenticatedSheepIdRoute,
+const FarmRouteRouteChildren: FarmRouteRouteChildren = {
+  FarmBreedingRoute: FarmBreedingRoute,
+  FarmFarmRoute: FarmFarmRoute,
+  FarmFinanceRoute: FarmFinanceRoute,
+  FarmFlockRoute: FarmFlockRoute,
+  FarmHealthRoute: FarmHealthRoute,
+  FarmSettingsRoute: FarmSettingsRoute,
+  FarmIndexRoute: FarmIndexRoute,
+  FarmSheepIdRoute: FarmSheepIdRoute,
 }
 
-const AuthenticatedRouteRouteWithChildren =
-  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+const FarmRouteRouteWithChildren = FarmRouteRoute._addFileChildren(
+  FarmRouteRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
-  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  FarmRouteRoute: FarmRouteRouteWithChildren,
   AuthRoute: AuthRoute,
 }
 export const routeTree = rootRouteImport

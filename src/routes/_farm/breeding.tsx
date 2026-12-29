@@ -41,7 +41,7 @@ import {
 } from "@/lib/farm-store";
 import { pageHead } from "@/lib/page-head";
 
-export const Route = createFileRoute("/_authenticated/breeding")({
+export const Route = createFileRoute("/_farm/breeding")({
   head: () =>
     pageHead("الولادات", "تبّع التلقيح، النعاج الحوامل ومواعيد الولادة، وسجّل العلالش الجدد."),
   component: BreedingPage,

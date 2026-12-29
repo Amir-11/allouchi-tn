@@ -55,7 +55,7 @@ const KINDS: SheepKind[] = ["ewe", "ram", "lamb_m", "lamb_f"];
 
 const text = (v: unknown) => (typeof v === "string" && v ? v : undefined);
 
-export const Route = createFileRoute("/_authenticated/flock")({
+export const Route = createFileRoute("/_farm/flock")({
   validateSearch: (
     search: Record<string, unknown>,
   ): { q?: string; status?: string; kind?: string; sort?: string } => {

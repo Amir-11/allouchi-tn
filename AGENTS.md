@@ -31,7 +31,7 @@ use the editor.
 
 ## Project rules
 
-- All saved farm data is read and written through `src/lib/farm-store.ts`; screens never touch browser storage or the database directly. The whole farm is one JSON record per signed-in user in the `farms` table. Why: one file owns saving, and a small single-farmer flock fits one record.
+- All saved farm data is read and written through `src/lib/farm-store.ts`; screens never touch browser storage or the database directly. The whole farm is one JSON record in this device's browser storage, with no sign-in. Why: one file owns saving, and the user chose an app that opens straight to the farm.
 - Date, status and money rules live in `src/lib/farm-rules.ts` as pure functions with tests in `src/test/`. Why: they decide what the farmer sees as due, late or profitable.
 - The UI is right-to-left: use logical Tailwind classes (`ps-`, `pe-`, `ms-`, `me-`, `start-`, `end-`, `border-s/e`, `text-start`) instead of left/right ones, and pass `dir="rtl"` to Radix Select. Why: left/right classes render mirrored wrong in Arabic.
-- Every app screen lives under `src/routes/_authenticated/` (client-only gate that redirects to `/auth` and loads the farm); only `/auth` is public. Why: all farm data is private to its owner.
+- Every app screen lives under `src/routes/_farm/` (client-only layout that loads the farm and draws the shell); there is no sign-in and `/auth` only redirects home. Why: the farm is read from browser storage.

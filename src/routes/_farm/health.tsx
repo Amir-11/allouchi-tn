@@ -35,7 +35,7 @@ import {
 import { pageHead } from "@/lib/page-head";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/_authenticated/health")({
+export const Route = createFileRoute("/_farm/health")({
   validateSearch: (search: Record<string, unknown>): { show?: string } => {
     const show = search["show"];
     return typeof show === "string" && show ? { show } : {};

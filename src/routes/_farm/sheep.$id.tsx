@@ -41,7 +41,7 @@ import {
 } from "@/lib/farm-store";
 import { pageHead } from "@/lib/page-head";
 
-export const Route = createFileRoute("/_authenticated/sheep/$id")({
+export const Route = createFileRoute("/_farm/sheep/$id")({
   head: () => pageHead("بطاقة الراس", "كل شي على الراس: الوزن، الصحة، الولادات والملاحظات."),
   component: SheepPage,
 });

@@ -40,7 +40,7 @@ import {
 } from "@/lib/farm-store";
 import { pageHead } from "@/lib/page-head";
 
-export const Route = createFileRoute("/_authenticated/")({
+export const Route = createFileRoute("/_farm/")({
   head: () =>
     pageHead(
       "الضيعة",

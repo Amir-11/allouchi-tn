@@ -1,8 +1,6 @@
-// The single place farm data is read and written. The farm is saved to the signed-in
-// farmer's record in Lovable Cloud; screens only use the hooks and actions below.
+// The single place farm data is read and written. The farm is saved on this device, with no
+// sign-in; screens only use the hooks and actions below.
 import { useSyncExternalStore } from "react";
-
-import type { Json } from "@/integrations/supabase/types";
 
 import {
   addDays,
@@ -358,13 +356,11 @@ function normalize(raw: unknown): FarmData | null {
 // ---------- state and saving ----------
 export type SyncState = "idle" | "saving" | "saved" | "error";
 
+const FARM_KEY = "3allouchi.farm.v2";
 const LEGACY_KEY = "3allouchi.farm.v1";
 const THEME_KEY = "3allouchi.theme";
 let state: FarmData | null = null;
-let userId: string | null = null;
 let sync: SyncState = "idle";
-let saving = false;
-let dirty = false;
 const listeners = new Set<() => void>();
 
 function current(): FarmData {
@@ -382,11 +378,6 @@ function subscribe(cb: () => void) {
   };
 }
 
-function setSync(next: SyncState) {
-  sync = next;
-  emit();
-}
-
 function applyTheme(theme: Theme) {
   if (typeof document === "undefined") return;
   document.documentElement.classList.toggle("dark", theme === "dark");
@@ -397,87 +388,62 @@ function applyTheme(theme: Theme) {
   }
 }
 
-async function push() {
-  if (!userId) return;
-  if (saving) {
-    dirty = true;
-    return;
+function push() {
+  try {
+    window.localStorage.setItem(FARM_KEY, JSON.stringify(current()));
+    sync = "saved";
+  } catch {
+    // Storage is full or blocked: the badge offers a retry.
+    sync = "error";
   }
-  saving = true;
-  setSync("saving");
-  const { supabase } = await import("@/integrations/supabase/client");
-  do {
-    dirty = false;
-    const { error } = await supabase.from("farms").upsert({
-      user_id: userId,
-      data: current() as unknown as NonNullable<Json>,
-      updated_at: new Date().toISOString(),
-    });
-    if (error) {
-      saving = false;
-      setSync("error");
-      return;
-    }
-  } while (dirty);
-  saving = false;
-  setSync("saved");
+  emit();
 }
 
 function commit(next: FarmData) {
   const themeChanged = next.settings.theme !== current().settings.theme;
   state = next;
   if (themeChanged) applyTheme(next.settings.theme);
-  emit();
-  void push();
+  push();
 }
 
-/** Loads the signed-in farmer's farm. A first sign-in keeps what this browser saved before. */
-export async function loadFarm(uid: string) {
-  if (userId === uid && state) return;
-  const { supabase } = await import("@/integrations/supabase/client");
-  const { data, error } = await supabase
-    .from("farms")
-    .select("data")
-    .eq("user_id", uid)
-    .maybeSingle();
-  if (error) throw new Error("farm_load_failed");
-  userId = uid;
-  const saved = data ? normalize(data.data) : null;
-  if (saved) {
-    state = saved;
-    sync = "saved";
-  } else {
-    let local: FarmData | null = null;
-    try {
-      const raw = window.localStorage.getItem(LEGACY_KEY);
-      local = raw ? normalize(JSON.parse(raw)) : null;
-      if (local && !local.settings.isExample)
-        local.settings.isExample = !raw?.includes('"settings"');
-    } catch {
-      local = null;
-    }
-    state = local ?? buildSeed(todayISO());
-    await push();
-    try {
-      window.localStorage.removeItem(LEGACY_KEY);
-    } catch {
-      // Nothing to clean up.
-    }
+function readLocal(key: string): FarmData | null {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? normalize(JSON.parse(raw)) : null;
+  } catch {
+    return null;
   }
+}
+
+/** A farm saved to an account before sign-in was removed, if this browser is still signed in. */
+async function readAccountFarm(): Promise<FarmData | null> {
+  try {
+    const { supabase } = await import("@/integrations/supabase/client");
+    const { data: auth } = await supabase.auth.getSession();
+    const uid = auth.session?.user.id;
+    if (!uid) return null;
+    const { data } = await supabase.from("farms").select("data").eq("user_id", uid).maybeSingle();
+    return data ? normalize(data.data) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Loads the farm saved on this device, or starts with the example farm. */
+export async function loadFarm() {
+  if (state) return;
+  state =
+    readLocal(FARM_KEY) ??
+    (await readAccountFarm()) ??
+    readLocal(LEGACY_KEY) ??
+    buildSeed(todayISO());
+  push();
   applyTheme(current().settings.theme);
   emit();
 }
 
-/** Forgets the loaded farm when the farmer signs out. */
-export function resetFarm() {
-  state = null;
-  userId = null;
-  sync = "idle";
-  emit();
-}
-
 export function retrySave() {
-  void push();
+  push();
 }
 
 export function useFarm(): FarmData {

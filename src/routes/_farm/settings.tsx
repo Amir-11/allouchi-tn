@@ -1,35 +1,29 @@
-import { useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Download, LogOut, Moon, RotateCcw, Sun, Trash2, Upload } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { Download, Moon, RotateCcw, Sun, Trash2, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Chip, Confirm, Field, PageHeader, Panel } from "@/components/farm/bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { supabase } from "@/integrations/supabase/client";
 import { todayISO } from "@/lib/farm-rules";
 import {
   exportFarm,
   importFarm,
   loadExample,
-  resetFarm,
   startFresh,
   updateSettings,
   useFarm,
 } from "@/lib/farm-store";
 import { pageHead } from "@/lib/page-head";
 
-export const Route = createFileRoute("/_authenticated/settings")({
-  head: () => pageHead("الإعدادات", "اسم الضيعة، الشكل، قواعد الحساب، نسخة احتياطية والحساب."),
+export const Route = createFileRoute("/_farm/settings")({
+  head: () => pageHead("الإعدادات", "اسم الضيعة، الشكل، قواعد الحساب، والنسخة الاحتياطية."),
   component: SettingsPage,
 });
 
 function SettingsPage() {
   const { settings } = useFarm();
-  const { user } = Route.useRouteContext();
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
   const [farmName, setFarmName] = useState(settings.farmName);
   const [ownerName, setOwnerName] = useState(settings.ownerName);
@@ -57,17 +51,9 @@ function SettingsPage() {
     if (fileRef.current) fileRef.current.value = "";
   };
 
-  const signOut = async () => {
-    await queryClient.cancelQueries();
-    queryClient.clear();
-    await supabase.auth.signOut();
-    resetFarm();
-    void navigate({ to: "/auth", replace: true });
-  };
-
   return (
     <>
-      <PageHeader title="الإعدادات" subtitle="الضيعة، الشكل، القواعد والحساب" />
+      <PageHeader title="الإعدادات" subtitle="الضيعة، الشكل، القواعد والنسخة الاحتياطية" />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title="الضيعة">
@@ -228,20 +214,11 @@ function SettingsPage() {
           </div>
         </Panel>
 
-        <Panel title="الحساب" className="lg:col-span-2">
-          <div className="grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-            <div className="min-w-0">
-              <p className="truncate font-medium" dir="ltr">
-                {user.email}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                معطياتك مسجّلة في حسابك وتلقاها في أي تليفون تدخل بيه.
-              </p>
-            </div>
-            <Button variant="outline" className="h-11" onClick={() => void signOut()}>
-              <LogOut /> اخرج
-            </Button>
-          </div>
+        <Panel title="وين المعطيات؟" className="lg:col-span-2">
+          <p className="p-4 text-sm leading-relaxed text-muted-foreground">
+            معطيات الضيعة مسجّلة في التليفون ولا الحاسوب هذا برك، من غير حساب. نزّل نسخة من وقت لوقت
+            باش ما تضيعش، وباش تنقّلها لجهاز آخر.
+          </p>
         </Panel>
       </div>
     </>

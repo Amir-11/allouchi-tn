@@ -55,7 +55,7 @@ import {
 import { pageHead } from "@/lib/page-head";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/_authenticated/finance")({
+export const Route = createFileRoute("/_farm/finance")({
   validateSearch: (search: Record<string, unknown>): { m?: string; type?: string } => {
     const m = search["m"];
     const type = search["type"];
